@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AirQualityRouteImport } from './routes/air-quality'
+import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DailyHabitsRouteImport } from './routes/daily-habits'
+import { Route as MyAirImpactRouteImport } from './routes/my-air-impact'
+import { Route as MyHomeAirRouteImport } from './routes/my-home-air'
+import { Route as RedZoneMapRouteImport } from './routes/red-zone-map'
+import { Route as ApiAssistantRouteImport } from './routes/api/assistant'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AirQualityRoute = AirQualityRouteImport.update({
+  id: '/air-quality',
+  path: '/air-quality',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DailyHabitsRoute = DailyHabitsRouteImport.update({
+  id: '/daily-habits',
+  path: '/daily-habits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyAirImpactRoute = MyAirImpactRouteImport.update({
+  id: '/my-air-impact',
+  path: '/my-air-impact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyHomeAirRoute = MyHomeAirRouteImport.update({
+  id: '/my-home-air',
+  path: '/my-home-air',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedZoneMapRoute = RedZoneMapRouteImport.update({
+  id: '/red-zone-map',
+  path: '/red-zone-map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAssistantRoute = ApiAssistantRouteImport.update({
+  id: '/api/assistant',
+  path: '/api/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/air-quality': typeof AirQualityRoute
+  '/assistant': typeof AssistantRoute
+  '/auth': typeof AuthRoute
+  '/daily-habits': typeof DailyHabitsRoute
+  '/my-air-impact': typeof MyAirImpactRoute
+  '/my-home-air': typeof MyHomeAirRoute
+  '/red-zone-map': typeof RedZoneMapRoute
+  '/api/assistant': typeof ApiAssistantRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/air-quality': typeof AirQualityRoute
+  '/assistant': typeof AssistantRoute
+  '/auth': typeof AuthRoute
+  '/daily-habits': typeof DailyHabitsRoute
+  '/my-air-impact': typeof MyAirImpactRoute
+  '/my-home-air': typeof MyHomeAirRoute
+  '/red-zone-map': typeof RedZoneMapRoute
+  '/api/assistant': typeof ApiAssistantRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/air-quality': typeof AirQualityRoute
+  '/assistant': typeof AssistantRoute
+  '/auth': typeof AuthRoute
+  '/daily-habits': typeof DailyHabitsRoute
+  '/my-air-impact': typeof MyAirImpactRoute
+  '/my-home-air': typeof MyHomeAirRoute
+  '/red-zone-map': typeof RedZoneMapRoute
+  '/api/assistant': typeof ApiAssistantRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/air-quality'
+    | '/assistant'
+    | '/auth'
+    | '/daily-habits'
+    | '/my-air-impact'
+    | '/my-home-air'
+    | '/red-zone-map'
+    | '/api/assistant'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/air-quality'
+    | '/assistant'
+    | '/auth'
+    | '/daily-habits'
+    | '/my-air-impact'
+    | '/my-home-air'
+    | '/red-zone-map'
+    | '/api/assistant'
+  id:
+    | '__root__'
+    | '/'
+    | '/air-quality'
+    | '/assistant'
+    | '/auth'
+    | '/daily-habits'
+    | '/my-air-impact'
+    | '/my-home-air'
+    | '/red-zone-map'
+    | '/api/assistant'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AirQualityRoute: typeof AirQualityRoute
+  AssistantRoute: typeof AssistantRoute
+  AuthRoute: typeof AuthRoute
+  DailyHabitsRoute: typeof DailyHabitsRoute
+  MyAirImpactRoute: typeof MyAirImpactRoute
+  MyHomeAirRoute: typeof MyHomeAirRoute
+  RedZoneMapRoute: typeof RedZoneMapRoute
+  ApiAssistantRoute: typeof ApiAssistantRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/air-quality': {
+      id: '/air-quality'
+      path: '/air-quality'
+      fullPath: '/air-quality'
+      preLoaderRoute: typeof AirQualityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily-habits': {
+      id: '/daily-habits'
+      path: '/daily-habits'
+      fullPath: '/daily-habits'
+      preLoaderRoute: typeof DailyHabitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-air-impact': {
+      id: '/my-air-impact'
+      path: '/my-air-impact'
+      fullPath: '/my-air-impact'
+      preLoaderRoute: typeof MyAirImpactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-home-air': {
+      id: '/my-home-air'
+      path: '/my-home-air'
+      fullPath: '/my-home-air'
+      preLoaderRoute: typeof MyHomeAirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/red-zone-map': {
+      id: '/red-zone-map'
+      path: '/red-zone-map'
+      fullPath: '/red-zone-map'
+      preLoaderRoute: typeof RedZoneMapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/assistant': {
+      id: '/api/assistant'
+      path: '/api/assistant'
+      fullPath: '/api/assistant'
+      preLoaderRoute: typeof ApiAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AirQualityRoute: AirQualityRoute,
+  AssistantRoute: AssistantRoute,
+  AuthRoute: AuthRoute,
+  DailyHabitsRoute: DailyHabitsRoute,
+  MyAirImpactRoute: MyAirImpactRoute,
+  MyHomeAirRoute: MyHomeAirRoute,
+  RedZoneMapRoute: RedZoneMapRoute,
+  ApiAssistantRoute: ApiAssistantRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
