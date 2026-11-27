@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Validate assistant requests and derive measurement evidence in `assistant-context.ts`; withhold demo values and separate manual estimates to prevent false personalized conclusions.
+- Stream Gemini through the Lovable AI Gateway SDK and adapt events to newline-delimited JSON, including terminal errors, so the chat preserves partial output and clears loading reliably.

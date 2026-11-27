@@ -1,4 +1,4 @@
-import { CITY_PRESETS, type CityPreset } from "./breathewise-data";
+import type { CityPreset } from "./breathewise-data";
 
 export interface AirQualityDayPoint {
   date: string;
@@ -67,7 +67,7 @@ function buildDemoFallback(city: CityPreset): LiveAirQualityData {
   };
 }
 
-export async function fetchAirQualityForCity(city: CityPreset = CITY_PRESETS[0]!): Promise<LiveAirQualityData> {
+export async function fetchAirQualityForCity(city: CityPreset = { name: "New Delhi", region: "India", lat: 28.6139, lon: 77.209 }): Promise<LiveAirQualityData> {
   try {
     const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${city.lat}&longitude=${city.lon}&current=us_aqi,pm2_5,pm10&hourly=us_aqi,pm2_5&past_days=6&forecast_days=1&timezone=auto`;
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`;
@@ -84,6 +84,13 @@ export async function fetchAirQualityForCity(city: CityPreset = CITY_PRESETS[0]!
     const weatherJson = (await weatherRes.json()) as {
       current?: { temperature_2m?: number; relative_humidity_2m?: number; wind_speed_10m?: number; weather_code?: number };
     };
+
+    const current = aqJson.current;
+    const weather = weatherJson.current;
+    if (!current || !weather ||
+      ![current.us_aqi, current.pm2_5, current.pm10, weather.temperature_2m, weather.relative_humidity_2m, weather.wind_speed_10m, weather.weather_code].every((value) => typeof value === "number" && Number.isFinite(value)) || !current.time) {
+      return buildDemoFallback(city);
+    }
 
     const times = aqJson.hourly?.time ?? [];
     const aqis = aqJson.hourly?.us_aqi ?? [];
@@ -114,17 +121,17 @@ export async function fetchAirQualityForCity(city: CityPreset = CITY_PRESETS[0]!
       region: city.region,
       lat: city.lat,
       lon: city.lon,
-      aqi: Math.round(aqJson.current?.us_aqi ?? 85),
-      pm25: Math.round((aqJson.current?.pm2_5 ?? 28) * 10) / 10,
-      pm10: Math.round((aqJson.current?.pm10 ?? 46) * 10) / 10,
-      temperature: Math.round(weatherJson.current?.temperature_2m ?? 24),
-      humidity: Math.round(weatherJson.current?.relative_humidity_2m ?? 50),
-      windSpeed: Math.round(weatherJson.current?.wind_speed_10m ?? 8),
-      weatherLabel: weatherCodeToLabel(weatherJson.current?.weather_code ?? 1),
-      updatedAt: aqJson.current?.time ?? new Date().toISOString(),
-      source: "Open-Meteo Air Quality & Weather (Live)",
+      aqi: Math.round(Number(current.us_aqi)),
+      pm25: Math.round(Number(current.pm2_5) * 10) / 10,
+      pm10: Math.round(Number(current.pm10) * 10) / 10,
+      temperature: Math.round(Number(weather.temperature_2m)),
+      humidity: Math.round(Number(weather.relative_humidity_2m)),
+      windSpeed: Math.round(Number(weather.wind_speed_10m)),
+      weatherLabel: weatherCodeToLabel(Number(weather.weather_code)),
+      updatedAt: current.time,
+      source: "Open-Meteo · API model estimates",
       isLive: true,
-      sevenDayTrend: sevenDayTrend.length > 0 ? sevenDayTrend : buildDemoFallback(city).sevenDayTrend,
+      sevenDayTrend,
     };
   } catch {
     return buildDemoFallback(city);

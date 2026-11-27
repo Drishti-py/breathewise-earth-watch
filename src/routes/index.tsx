@@ -55,9 +55,9 @@ function Index() {
   return (
     <div className="space-y-8">
       {/* Hero Section — Earth Needs Our Help! */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-8 shadow-sm sm:px-10 sm:py-10">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-6">
+      <section className="relative overflow-hidden border-b border-border px-1 py-3 sm:px-4 sm:py-4">
+        <div className="grid items-center gap-4 md:grid-cols-12">
+          <div className="space-y-4 md:col-span-6">
             <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1 text-xs font-bold text-primary">
               <Sparkles className="h-3.5 w-3.5" />
               <span>{earthStage.label}</span>
@@ -108,8 +108,10 @@ function Index() {
             </div>
           </div>
 
-          <div className="flex flex-col items-center text-center lg:col-span-6">
-            <EarthIllustration scorePct={todayScorePct} />
+          <div className="order-first flex flex-col items-center text-center md:order-last md:col-span-6">
+            <div className="w-full max-w-64 md:max-w-md">
+              <EarthIllustration scorePct={todayScorePct} />
+            </div>
             <p className="mt-1 font-display text-sm font-bold text-primary">
               &ldquo;Every little action makes a difference.&rdquo;
             </p>
