@@ -114,6 +114,8 @@ function AuthPage() {
         <form onSubmit={handleEmailAuth} className="space-y-3">
           <input
             type="email"
+            aria-label="Email address"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -122,6 +124,8 @@ function AuthPage() {
           />
           <input
             type="password"
+            aria-label="Password"
+            autoComplete={mode === "signin" ? "current-password" : "new-password"}
             required
             minLength={6}
             value={password}

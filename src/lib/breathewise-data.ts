@@ -424,6 +424,62 @@ export const HOUSEHOLD_ACTIVITY_TYPES = [
   "Nearby traffic / road dust",
 ];
 
+export const TARGET_DAILY_HABITS = 8;
+export const INDOOR_SPIKE_THRESHOLD_PM25 = 55;
+
+export function calculateHabitScorePct(completedCount: number, target = TARGET_DAILY_HABITS): number {
+  if (!Number.isFinite(completedCount) || !Number.isFinite(target) || target <= 0) return 0;
+  const clamped = Math.max(0, completedCount);
+  return Math.min(100, Math.round((clamped / target) * 100));
+}
+
+export function classifyIndoorPm25(pm25: number): { label: string; isSpike: boolean; guidance: string } {
+  if (pm25 <= 12) return { label: "Good", isSpike: false, guidance: "Indoor fine particles are low." };
+  if (pm25 <= 35) return { label: "Moderate", isSpike: false, guidance: "Acceptable indoor air; keep exhaust on while cooking." };
+  if (pm25 < INDOOR_SPIKE_THRESHOLD_PM25) {
+    return { label: "Elevated", isSpike: false, guidance: "Sensitive family members may notice irritation; ventilate if outdoor air is cleaner." };
+  }
+  return { label: "Spike", isSpike: true, guidance: "Elevated indoor PM2.5 spike; check cooking, incense, or open windows." };
+}
+
+export type IndoorReadingValidationResult =
+  | { ok: true; data: { pm25: number; pm10: number | null; temperature: number | null; humidity: number | null } }
+  | { ok: false; error: string };
+
+export function validateIndoorReadingInput(input: {
+  pm25: string;
+  pm10?: string;
+  temperature?: string;
+  humidity?: string;
+}): IndoorReadingValidationResult {
+  const pm25Raw = input.pm25.trim();
+  const parsedPm25 = Number(pm25Raw);
+  if (!pm25Raw || !Number.isFinite(parsedPm25) || parsedPm25 < 0 || parsedPm25 > 1000) {
+    return { ok: false, error: "Please enter a valid PM2.5 value between 0 and 1000 µg/m³." };
+  }
+
+  const parseOptional = (raw: string | undefined, min: number, max: number, label: string): number | null | string => {
+    const trimmed = raw?.trim() ?? "";
+    if (!trimmed) return null;
+    const val = Number(trimmed);
+    if (!Number.isFinite(val) || val < min || val > max) {
+      return `Please enter a valid ${label} between ${min} and ${max}.`;
+    }
+    return val;
+  };
+
+  const parsedPm10 = parseOptional(input.pm10, 0, 2000, "PM10 (µg/m³)");
+  if (typeof parsedPm10 === "string") return { ok: false, error: parsedPm10 };
+
+  const parsedTemp = parseOptional(input.temperature, -20, 60, "temperature (°C)");
+  if (typeof parsedTemp === "string") return { ok: false, error: parsedTemp };
+
+  const parsedHumidity = parseOptional(input.humidity, 0, 100, "humidity (%)");
+  if (typeof parsedHumidity === "string") return { ok: false, error: parsedHumidity };
+
+  return { ok: true, data: { pm25: parsedPm25, pm10: parsedPm10, temperature: parsedTemp, humidity: parsedHumidity } };
+}
+
 export function getDemoIndoorReadings(): IndoorReading[] {
   const now = Date.now();
   const day = 86400000;

@@ -59,6 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link
                   key={to}
                   to={to}
+                  aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                     active
                       ? "bg-primary text-primary-foreground shadow-sm"
@@ -79,7 +80,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>Earth Healing Today</span>
               <span className="text-primary">{todayScorePct}%</span>
             </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              role="progressbar"
+              aria-label="Earth healing progress today"
+              aria-valuenow={todayScorePct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted"
+            >
               <div
                 className="h-full rounded-full bg-sage transition-all duration-500"
                 style={{ width: `${todayScorePct}%` }}
@@ -97,6 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => void signOut()}
                 className="rounded-xl p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                aria-label="Sign out"
                 title="Sign out"
               >
                 <LogOut className="h-4 w-4" />
@@ -149,6 +158,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={to}
               to={to}
+              aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-semibold transition-colors ${
                 active ? "bg-secondary text-primary" : "text-muted-foreground"
               }`}

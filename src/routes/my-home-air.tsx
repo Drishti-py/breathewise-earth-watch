@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, Droplets, Plus, Thermometer, Wind } from "
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { useBreatheWise } from "@/hooks/useBreatheWiseState";
-import { HOUSEHOLD_ACTIVITY_TYPES } from "@/lib/breathewise-data";
+import { HOUSEHOLD_ACTIVITY_TYPES, INDOOR_SPIKE_THRESHOLD_PM25, validateIndoorReadingInput } from "@/lib/breathewise-data";
 
 export const Route = createFileRoute("/my-home-air")({
   head: () => ({
@@ -33,7 +33,7 @@ function MyHomeAirPage() {
   const [activityNote, setActivityNote] = useState("");
 
   const latest = indoorReadings[indoorReadings.length - 1];
-  const spikes = indoorReadings.filter((r) => r.pm25 >= 55);
+  const spikes = indoorReadings.filter((r) => r.pm25 >= INDOOR_SPIKE_THRESHOLD_PM25);
   const chartData = indoorReadings.slice(-10).map((r) => ({
     label: new Date(r.recorded_at).toLocaleDateString("en-US", { weekday: "short" }),
     pm25: r.pm25,
@@ -42,32 +42,37 @@ function MyHomeAirPage() {
 
   const handleReadingSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const parsedPm25 = Number(pm25);
-    if (!Number.isFinite(parsedPm25) || parsedPm25 < 0 || parsedPm25 > 1000) {
-      toast.error("Please enter a valid PM2.5 value between 0 and 1000 µg/m³.");
+    const validated = validateIndoorReadingInput({ pm25, pm10, temperature: temp, humidity });
+    if (!validated.ok) {
+      toast.error(validated.error);
       return;
     }
-    await addIndoorReading({
-      pm25: parsedPm25,
-      pm10: pm10.trim() ? Number(pm10) : null,
-      temperature: temp.trim() ? Number(temp) : null,
-      humidity: humidity.trim() ? Number(humidity) : null,
-      source,
-      notes: readingNote.trim(),
-    });
-    setPm25("");
-    setPm10("");
-    setTemp("");
-    setHumidity("");
-    setReadingNote("");
-    toast.success("Indoor reading saved.");
+    try {
+      await addIndoorReading({
+        ...validated.data,
+        source,
+        notes: readingNote.trim(),
+      });
+      setPm25("");
+      setPm10("");
+      setTemp("");
+      setHumidity("");
+      setReadingNote("");
+      toast.success("Indoor reading saved.");
+    } catch {
+      toast.error("Could not save indoor reading. Please try again.");
+    }
   };
 
   const handleActivitySubmit = async (e: FormEvent) => {
     e.preventDefault();
-    await addActivity(activityType, activityNote.trim() || "Logged household activity");
-    setActivityNote("");
-    toast.success("Household activity logged.");
+    try {
+      await addActivity(activityType, activityNote.trim() || "Logged household activity");
+      setActivityNote("");
+      toast.success("Household activity logged.");
+    } catch {
+      toast.error("Could not log household activity. Please try again.");
+    }
   };
 
   return (

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  calculateHabitScorePct,
   CITY_PRESETS,
   DAILY_HABITS,
   getDemoHouseholdActivities,
@@ -55,6 +56,16 @@ function todayIsoDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function safeReadStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
 export function BreatheWiseProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -100,22 +111,9 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      const rawHabits = localStorage.getItem(STORAGE_HABITS_KEY);
-      if (rawHabits) {
-        try {
-          setCompletedByDate(JSON.parse(rawHabits) as Record<string, string[]>);
-        } catch {
-          setCompletedByDate({});
-        }
-      } else {
-        setCompletedByDate({});
-      }
-
-      const rawReadings = localStorage.getItem(STORAGE_READINGS_KEY);
-      setIndoorReadings(rawReadings ? (JSON.parse(rawReadings) as IndoorReading[]) : getDemoIndoorReadings());
-
-      const rawActs = localStorage.getItem(STORAGE_ACTIVITIES_KEY);
-      setActivities(rawActs ? (JSON.parse(rawActs) as HouseholdActivity[]) : getDemoHouseholdActivities());
+      setCompletedByDate(safeReadStorage<Record<string, string[]>>(STORAGE_HABITS_KEY, {}));
+      setIndoorReadings(safeReadStorage<IndoorReading[]>(STORAGE_READINGS_KEY, getDemoIndoorReadings()));
+      setActivities(safeReadStorage<HouseholdActivity[]>(STORAGE_ACTIVITIES_KEY, getDemoHouseholdActivities()));
       return;
     }
 
@@ -191,8 +189,7 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
 
   const todayKey = todayIsoDate();
   const completedTodayIds = completedByDate[todayKey] ?? [];
-  const targetDailyHabits = 8;
-  const todayScorePct = Math.min(100, Math.round((completedTodayIds.length / targetDailyHabits) * 100));
+  const todayScorePct = calculateHabitScorePct(completedTodayIds.length);
 
   const weeklyHistory = useMemo(() => {
     const out: { day: string; count: number; pct: number }[] = [];
@@ -203,7 +200,7 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
       out.push({
         day: d.toLocaleDateString("en-US", { weekday: "short" }),
         count,
-        pct: Math.min(100, Math.round((count / targetDailyHabits) * 100)),
+        pct: calculateHabitScorePct(count),
       });
     }
     return out;
@@ -221,6 +218,7 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
     const nextToday = alreadyDone
       ? completedTodayIds.filter((id) => id !== habitId)
       : [...completedTodayIds, habitId];
+    const prevMap = completedByDate;
     const nextMap = { ...completedByDate, [todayKey]: nextToday };
     setCompletedByDate(nextMap);
 
@@ -229,25 +227,34 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (alreadyDone) {
-      await supabase
+      const { error } = await supabase
         .from("habit_completions")
         .delete()
         .eq("user_id", user.id)
         .eq("habit_id", habitId)
         .eq("completed_date", todayKey);
+      if (error) {
+        setCompletedByDate(prevMap);
+        throw error;
+      }
     } else {
-      await supabase.from("habit_completions").insert({
+      const { error } = await supabase.from("habit_completions").insert({
         user_id: user.id,
         habit_id: habitId,
         category: habit.category,
         completed_date: todayKey,
       });
+      if (error) {
+        setCompletedByDate(prevMap);
+        throw error;
+      }
     }
   };
 
   const addIndoorReading = async (reading: Omit<IndoorReading, "id" | "recorded_at">) => {
     const now = new Date().toISOString();
     const nextItem: IndoorReading = { ...reading, id: `local-${Date.now()}`, recorded_at: now };
+    const prevReadings = indoorReadings;
     const withoutDemo = indoorReadings.filter((r) => r.source !== "demo");
     const updated = [...withoutDemo, nextItem];
     setIndoorReadings(updated);
@@ -255,7 +262,7 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(STORAGE_READINGS_KEY, JSON.stringify(updated));
       return;
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("indoor_readings")
       .insert({
         user_id: user.id,
@@ -269,6 +276,10 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
       })
       .select("id")
       .single();
+    if (error) {
+      setIndoorReadings(prevReadings);
+      throw error;
+    }
     if (data?.id) {
       setIndoorReadings((prev) => prev.map((r) => (r.id === nextItem.id ? { ...r, id: data.id } : r)));
     }
@@ -277,18 +288,23 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
   const addActivity = async (activityType: string, notes: string) => {
     const now = new Date().toISOString();
     const nextAct: HouseholdActivity = { id: `act-${Date.now()}`, activity_type: activityType, notes, occurred_at: now };
+    const prevActivities = activities;
     const updated = [nextAct, ...activities];
     setActivities(updated);
     if (!user) {
       localStorage.setItem(STORAGE_ACTIVITIES_KEY, JSON.stringify(updated));
       return;
     }
-    await supabase.from("household_activities").insert({
+    const { error } = await supabase.from("household_activities").insert({
       user_id: user.id,
       activity_type: activityType,
       notes,
       occurred_at: now,
     });
+    if (error) {
+      setActivities(prevActivities);
+      throw error;
+    }
   };
 
   const updateProfile = async (patch: Partial<UserProfile>) => {
