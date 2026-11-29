@@ -175,3 +175,21 @@
     font-family: var(--font-display);
   }
 }
+
+.dashboard-earth > div {
+  height: auto;
+  aspect-ratio: 360 / 280;
+}
+
+@media (max-height: 650px) and (max-width: 767px) {
+  .dashboard-earth { max-width: 180px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

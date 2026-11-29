@@ -109,7 +109,7 @@ function Index() {
           </div>
 
           <div className="order-first flex flex-col items-center text-center md:order-last md:col-span-6">
-            <div className="w-full max-w-64 md:max-w-md">
+            <div className="dashboard-earth w-full max-w-64 md:max-w-md">
               <EarthIllustration scorePct={todayScorePct} />
             </div>
             <p className="mt-1 font-display text-sm font-bold text-primary">

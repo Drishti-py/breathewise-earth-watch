@@ -293,10 +293,13 @@ export function BreatheWiseProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = async (patch: Partial<UserProfile>) => {
     const next = { ...profile, ...patch };
-    setProfile(next);
     if (user) {
-      await supabase.from("profiles").upsert({ id: user.id, ...next, updated_at: new Date().toISOString() });
+      const { error } = await supabase.from("profiles").upsert({ id: user.id, ...next, updated_at: new Date().toISOString() });
+      if (error) throw error;
     }
+    setProfile(next);
+    const city = CITY_PRESETS.find((item) => item.name === next.city);
+    if (city) setSelectedCity(city);
   };
 
   const signOut = async () => {

@@ -31,3 +31,4 @@ use the editor.
 
 - Validate assistant requests and derive measurement evidence in `assistant-context.ts`; withhold demo values and separate manual estimates to prevent false personalized conclusions.
 - Stream Gemini through the Lovable AI Gateway SDK and adapt events to newline-delimited JSON, including terminal errors, so the chat preserves partial output and clears loading reliably.
+- The account page renders the family-profile form for signed-in users and sign-in controls otherwise; profile writes use the existing owner-scoped browser client and report persistence errors.

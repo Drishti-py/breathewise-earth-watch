@@ -5,6 +5,8 @@ import { Sprout } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { FamilyProfileForm } from "@/components/FamilyProfileForm";
+import { useBreatheWise } from "@/hooks/useBreatheWiseState";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const { user, authLoading } = useBreatheWise();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -60,6 +63,9 @@ function AuthPage() {
       await navigate({ to: "/" });
     }
   };
+
+  if (authLoading) return <div className="mx-auto mt-20 h-48 w-full max-w-md animate-pulse bg-muted" />;
+  if (user) return <FamilyProfileForm />;
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">

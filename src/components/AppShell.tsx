@@ -89,10 +89,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           {user ? (
             <div className="flex items-center justify-between gap-2 rounded-2xl bg-card px-3 py-2.5 border border-border">
-              <div className="min-w-0">
+              <Link to="/auth" aria-label="Edit family profile" className="min-w-0">
                 <div className="truncate text-xs font-bold">{profile.display_name}</div>
                 <div className="truncate text-[11px] text-muted-foreground">{profile.city}</div>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={() => void signOut()}
